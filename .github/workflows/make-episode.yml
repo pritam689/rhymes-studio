@@ -1,0 +1,40 @@
+name: Make episode
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: Story JSON from Gemini
+        required: true
+      episode_id:
+        description: Episode id
+        required: false
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install edge-tts pillow requests google-api-python-client google-auth
+      - name: Make the video
+        env:
+          STORY: ${{ inputs.story }}
+          EPISODE_ID: ${{ inputs.episode_id }}
+        run: python make_episode.py
+      - name: Upload to YouTube (private)
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python youtube_upload.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: episode
+          path: out/episode.mp4
+          retention-days: 5
