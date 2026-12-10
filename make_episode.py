@@ -57,16 +57,19 @@ def make_picture(idx, title, scene, path):
               "friendly characters, no text, " + scene.get("picture", ""))
     url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt) + \
           f"?width=1280&height=720&nologo=true&seed={idx + 7}"
-    for attempt in range(3):
+    for attempt in range(6):
         try:
-            r = requests.get(url, timeout=90)
+            u = url.replace(f"seed={idx + 7}", f"seed={idx + 7 + attempt * 13}")
+            r = requests.get(u, timeout=120)
+            print(f"picture scene {idx} try {attempt}: HTTP {r.status_code}", flush=True)
             if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
                 path.write_bytes(r.content)
                 Image.open(path).verify()
+                time.sleep(4)
                 return "ai"
         except Exception as e:
-            print("picture try", attempt, e, file=sys.stderr)
-        time.sleep(8)
+            print("picture try", attempt, e, file=sys.stderr, flush=True)
+        time.sleep(15 + attempt * 10)
     fallback_card(idx, title, scene.get("picture", ""), path)
     return "card"
 
