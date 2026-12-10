@@ -9,8 +9,8 @@ if not all(os.environ.get(k) for k in need):
     print("YouTube login not set yet - skipping upload (video is saved as a download)."); sys.exit(0)
 
 meta = json.load(open("out/meta.json"))
-creds = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"],
-                    client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"],
+creds = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"].strip().strip("'\""),
+                    client_id=os.environ["YT_CLIENT_ID"].strip().strip("'\""), client_secret=os.environ["YT_CLIENT_SECRET"].strip().strip("'\""),
                     token_uri="https://oauth2.googleapis.com/token")
 creds.refresh(Request())
 yt = build("youtube", "v3", credentials=creds)
