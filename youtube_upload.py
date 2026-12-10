@@ -22,7 +22,7 @@ if mine["id"] != expected:
 
 body = {"snippet": {"title": meta["title"], "description": meta["description"][:4500],
                     "tags": meta["tags"][:15], "categoryId": "24"},
-        "status": {"privacyStatus": os.environ.get("PRIVACY", "private"),
+        "status": {"privacyStatus": os.environ.get("PRIVACY", "public"),
                    "selfDeclaredMadeForKids": True}}
 req = yt.videos().insert(part="snippet,status", body=body,
                          media_body=MediaFileUpload("out/episode.mp4", chunksize=-1, resumable=True))
